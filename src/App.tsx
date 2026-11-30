@@ -44,7 +44,11 @@ function Root() {
   const [signinError] = useState(() => new URLSearchParams(location.search).get("signin_error"));
 
   const loadMe = useCallback(() => {
-    api<Me>("/auth/me").then(setMe, (e) => (e instanceof ApiError && e.status === 401 ? setMe(null) : setMe(null)));
+    api<Me>("/auth/me").then(setMe, (e) => {
+      // Only an answer from the server signs out: while it can't be reached (or restarts), keep trying.
+      if (e instanceof ApiError && e.status >= 400 && e.status < 500) setMe(null);
+      else window.setTimeout(loadMe, 3000);
+    });
   }, []);
 
   useEffect(() => loadMe(), [loadMe]);
