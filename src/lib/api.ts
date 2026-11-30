@@ -63,6 +63,8 @@ export interface UpdateStatus {
 }
 
 export interface Session {
+  /** Whether this session may sign that one out (a new one can't sign out older ones). */
+  revocable: boolean;
   id: string;
   current: boolean;
   method: string;

@@ -164,7 +164,7 @@ export function SecurityPage() {
                   {t("lastActiveAt", { when: f.relative(s.lastSeenAt, t) })} · {s.ip}
                 </span>
               </div>
-              {!s.current && (
+              {s.revocable && (
                 <button
                   className="text-button"
                   onClick={async () => {
@@ -178,7 +178,8 @@ export function SecurityPage() {
             </div>
           ))}
         </div>
-        {(sessions.data?.length ?? 0) > 1 && (
+        {(sessions.data ?? []).some((s) => !s.current && !s.revocable) && <p className="small muted">{t("sessionsProtected")}</p>}
+        {(sessions.data ?? []).some((s) => s.revocable) && (
           <button
             className="text-button"
             style={{ marginTop: 10 }}

@@ -537,7 +537,7 @@ api.get("/sessions", async (c) => {
   const current = c.get("session").id;
   // The id is the token's hash: hash it again so the page never holds anything usable.
   return c.json(
-    await Promise.all(rows.map(async (s) => ({ id: (await sha256(s.id)).slice(0, 24), current: s.id === current, method: s.method, userAgent: s.userAgent, ip: s.ip, createdAt: iso(s.createdAt), lastSeenAt: iso(s.lastSeenAt) }))),
+    await Promise.all(rows.map(async (s) => ({ id: (await sha256(s.id)).slice(0, 24), current: s.id === current, revocable: s.id !== current && canRevoke(c.get("session").createdAt, s.createdAt), method: s.method, userAgent: s.userAgent, ip: s.ip, createdAt: iso(s.createdAt), lastSeenAt: iso(s.lastSeenAt) }))),
   );
 });
 
@@ -555,13 +555,20 @@ api.patch("/session-duration", async (c) => {
 
 api.delete("/sessions/:id", async (c) => {
   const want = c.req.param("id");
-  const rows = await all<{ id: string }>("SELECT id FROM sessions WHERE user_id = ?", c.get("user").id);
-  for (const s of rows) if ((await sha256(s.id)).slice(0, 24) === want) await run("DELETE FROM sessions WHERE id = ?", s.id);
+  const rows = await all<{ id: string; createdAt: number }>("SELECT id, created_at FROM sessions WHERE user_id = ?", c.get("user").id);
+  for (const s of rows) {
+    if ((await sha256(s.id)).slice(0, 24) !== want) continue;
+    if (!canRevoke(c.get("session").createdAt, s.createdAt)) throw new HttpError(403, TOO_RECENT);
+    await run("DELETE FROM sessions WHERE id = ?", s.id);
+  }
   return c.body(null, 204);
 });
 
 api.post("/sessions/revoke-others", async (c) => {
-  await signOutEverywhere(c.get("user").id, c.get("session").id);
+  const { id, createdAt } = c.get("session");
+  // Only the sessions this one may sign out (see canRevoke).
+  const rows = await all<{ id: string; createdAt: number }>("SELECT id, created_at FROM sessions WHERE user_id = ? AND id <> ?", c.get("user").id, id);
+  for (const s of rows) if (canRevoke(createdAt, s.createdAt)) await run("DELETE FROM sessions WHERE id = ?", s.id);
   return c.json({ ok: true });
 });
 
