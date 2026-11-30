@@ -20,6 +20,14 @@ export function UsersPage() {
     invalidate("/app/users");
     users.reload();
   };
+  const signOut = async (id: string) => {
+    try {
+      await api(`/app/users/${encodeURIComponent(id)}/sign-out`, { method: "POST" });
+      toast(t("saved"));
+    } catch (e) {
+      toast((e as Error).message, "error");
+    }
+  };
   const setRole = async (id: string, role: string) => {
     try {
       await api(`/app/users/${encodeURIComponent(id)}`, { method: "PATCH", body: { role } });
@@ -75,6 +83,15 @@ export function UsersPage() {
                           {u.role === role && <Check size={14} />}
                         </button>
                       ))}
+                      <div className="menu-separator" />
+                      <button
+                        onClick={() => {
+                          close();
+                          void signOut(u.id);
+                        }}
+                      >
+                        {t("signOutEverywhere")}
+                      </button>
                       <div className="menu-separator" />
                       <button
                         className="danger"

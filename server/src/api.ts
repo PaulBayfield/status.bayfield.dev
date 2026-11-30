@@ -628,6 +628,11 @@ api.patch("/users/:user", requireAdmin, async (c) => {
   return c.json({ ok: true });
 });
 
+api.post("/users/:user/sign-out", requireAdmin, async (c) => {
+  await signOutEverywhere(c.req.param("user") ?? "");
+  return c.json({ ok: true });
+});
+
 api.delete("/users/:user", requireAdmin, async (c) => {
   const target = c.req.param("user") ?? "";
   if (target === c.get("user").id) throw bad("You can't delete yourself here");
