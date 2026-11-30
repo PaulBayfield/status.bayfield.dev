@@ -19,6 +19,7 @@ export interface Env {
   OIDC_ADMIN_GROUPS?: string;
   OIDC_DEFAULT_ROLE?: string;
   SESSION_IDLE_DAYS?: string;
+  SESSION_MAX_DAYS?: string;
   UPDATE_CHECK?: string;
   RETENTION_DAYS?: string;
 }
@@ -36,6 +37,12 @@ const flag = (name: keyof Env, fallback: boolean) => {
   return v ? v === "true" || v === "1" || v === "yes" : fallback;
 };
 
+const days = (name: keyof Env, fallback: number) => {
+  const v = Number((vars[name] as string | undefined)?.trim() || fallback);
+  if (!Number.isFinite(v) || v <= 0) throw new Error(`${name} must be a number of days`);
+  return v;
+};
+
 const list = (name: keyof Env) =>
   ((vars[name] as string | undefined) ?? "")
     .split(",")
@@ -48,7 +55,10 @@ export interface Config {
   appVersion: string;
   updateCheck: boolean;
   devLoginUser: string | null;
+  /** A device that hasn't picked its own duration stays signed in this long without activity. */
   sessionIdleDays: number;
+  /** However active, a session ends this long after its sign-in. */
+  sessionMaxDays: number;
   /** Raw checks are kept this long; daily summaries (the 90-day bars) are kept for a year. */
   retentionDays: number;
   oidc: {
@@ -82,7 +92,8 @@ export function config(): Config {
     appVersion: env && env !== "dev" ? env : ((pkg as { version?: string }).version ?? "dev"),
     updateCheck: flag("UPDATE_CHECK", true),
     devLoginUser,
-    sessionIdleDays: Number(vars.SESSION_IDLE_DAYS ?? 30),
+    sessionIdleDays: days("SESSION_IDLE_DAYS", 30),
+    sessionMaxDays: days("SESSION_MAX_DAYS", 90),
     retentionDays: Math.max(2, Number(vars.RETENTION_DAYS ?? 30)),
     oidc: vars.OIDC_ISSUER
       ? {

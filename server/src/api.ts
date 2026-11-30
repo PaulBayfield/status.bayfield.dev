@@ -6,6 +6,7 @@ import { config } from "./config.ts";
 import { randomToken, sha256 } from "./crypto.ts";
 import { HttpError, bad, body, id, int, rateLimit, str } from "./http.ts";
 import { requireAdmin, requireCollaborator, requireUser, signOutEverywhere, type AppEnv } from "./auth.ts";
+import { TOO_RECENT, canRevoke, durations, isDuration, rememberDays, sessionExpiry } from "./sessions.ts";
 import { JSON_OPS, checkNow, parseHostPort, type JsonOp, type Monitor, type MonitorType } from "./checks.ts";
 import { EVENTS, WEBHOOK_KINDS, notify, request, send, testSubject, type Webhook } from "./notify.ts";
 import { DETAILS, LANGUAGES, MESSAGE_EVENTS, PLACEHOLDERS, TemplateError, defaultTexts, parseTemplate, storedTemplate, type MessageEvent } from "./messages.ts";
@@ -538,6 +539,18 @@ api.get("/sessions", async (c) => {
   return c.json(
     await Promise.all(rows.map(async (s) => ({ id: (await sha256(s.id)).slice(0, 24), current: s.id === current, method: s.method, userAgent: s.userAgent, ip: s.ip, createdAt: iso(s.createdAt), lastSeenAt: iso(s.lastSeenAt) }))),
   );
+});
+
+/** How long this device stays signed in without activity. */
+api.get("/session-duration", (c) => c.json({ days: c.get("session").idleDays, choices: durations(), maxDays: config().sessionMaxDays }));
+
+api.patch("/session-duration", async (c) => {
+  const { days } = await body(c);
+  if (!isDuration(days)) throw bad("Pick one of the offered durations");
+  const s = c.get("session");
+  await run("UPDATE sessions SET idle_days = ?, expires_at = ? WHERE id = ?", days, sessionExpiry(s.createdAt, days), s.id);
+  rememberDays(c, days);
+  return c.json({ ok: true });
 });
 
 api.delete("/sessions/:id", async (c) => {

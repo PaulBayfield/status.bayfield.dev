@@ -308,6 +308,9 @@ const MIGRATIONS: string[] = [
   -- When the field can't be read (no answer, not JSON, missing or null): unknown or down.
   ALTER TABLE monitors ADD COLUMN json_missing text NOT NULL DEFAULT 'unknown';
   `,
+  /* each device picks how long it stays signed in without activity */ `
+  ALTER TABLE sessions ADD COLUMN idle_days integer NOT NULL DEFAULT 30;
+  `,
 ];
 
 let migrated: Promise<void> | null = null;
