@@ -528,6 +528,23 @@ api.patch("/profile", async (c) => {
   return c.json(meView({ ...u, name }));
 });
 
+/** Deletes my account (Settings → Profile). Not the last admin: someone has to run the server. */
+api.post("/profile/delete-account", async (c) => {
+  const user = c.get("user");
+  const b = await body(c);
+  if (str(b.confirm, 100) !== user.id) throw bad("Type your username to confirm");
+  if (user.role === "admin") {
+    const other = await first<{ id: string }>("SELECT id FROM users WHERE role = 'admin' AND id <> ? LIMIT 1", user.id);
+    if (!other) throw bad("You're the only admin. Make someone else an admin first.");
+  }
+  // The projects, monitors and pages belong to the whole server: they stay.
+  await batch([
+    ["DELETE FROM sessions WHERE user_id = ?", user.id],
+    ["DELETE FROM users WHERE id = ?", user.id],
+  ]);
+  return c.json({ ok: true });
+});
+
 api.get("/sessions", async (c) => {
   const rows = await all<{ id: string; method: string; userAgent: string; ip: string; createdAt: number; lastSeenAt: number }>(
     "SELECT id, method, user_agent, ip, created_at, last_seen_at FROM sessions WHERE user_id = ? AND expires_at > ? ORDER BY last_seen_at DESC",
