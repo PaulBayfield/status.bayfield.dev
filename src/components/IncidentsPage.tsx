@@ -1,11 +1,9 @@
 // Every outage: ongoing ones first, then the history, with how long each lasted.
 
+import { useApi, CircleCheck, CircleX, Spinner } from "@paulbayfield/ui";
 import type { Incident } from "../lib/api";
 import { useApp } from "../lib/app";
-import { useApi } from "../lib/hooks";
 import { useSettings } from "../lib/settings";
-import { CircleCheck, CircleX } from "./icons";
-import { Spinner } from "./common";
 
 export function IncidentsPage() {
   const { t } = useSettings();

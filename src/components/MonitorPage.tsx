@@ -1,15 +1,13 @@
 // One monitor: its state, uptime over several spans, response times, incidents and recent checks.
 
+import { invalidate, useApi, ConfirmDialog, CopyButton, Spinner, useToast, ExternalLink, Globe, HeartPulse, Pause, Pencil, Play, RefreshCw, Server, Shield, Trash } from "@paulbayfield/ui";
 import { useState } from "react";
 import { api, canContribute, daysLeft, expiryStatus, type Check, type Incident, type MonitorDetails, type MonitorType, type Series } from "../lib/api";
 import { useApp } from "../lib/app";
-import { invalidate, useApi } from "../lib/hooks";
 import { useSettings } from "../lib/settings";
-import { ConfirmDialog, CopyButton, Spinner, useToast } from "./common";
 import { LatencyChart } from "./LatencyChart";
 import { IncidentList } from "./IncidentsPage";
 import { StatusPill, UptimeBars, ms, pct } from "./status";
-import { ExternalLink, Globe, HeartPulse, Pause, Pencil, Play, RefreshCw, Server, Shield, Trash } from "./icons";
 
 export function MonitorTypeIcon({ type, size = 14 }: { type: MonitorType; size?: number }) {
   if (type === "tcp") return <Server size={size} />;
@@ -151,7 +149,7 @@ export function MonitorPage({ id }: { id: number }) {
 
       {m.openIncident && (
         <div className="incident-banner">
-          <strong>{t("downSince", { when: f.relative(m.openIncident.startedAt, t) })}</strong>
+          <strong>{t("downSince", { when: f.relative(m.openIncident.startedAt) })}</strong>
           <span>{m.openIncident.cause}</span>
         </div>
       )}
@@ -164,7 +162,7 @@ export function MonitorPage({ id }: { id: number }) {
         <Tile label={t("avgResponse24h")} value={ms(m.stats.avgLatency24h)} />
         <Tile
           label={m.type === "heartbeat" ? t("lastHeartbeat") : t("lastCheck")}
-          value={(m.type === "heartbeat" ? m.lastPingAt : m.lastCheckedAt) ? f.relative((m.type === "heartbeat" ? m.lastPingAt : m.lastCheckedAt)!, t) : "—"}
+          value={(m.type === "heartbeat" ? m.lastPingAt : m.lastCheckedAt) ? f.relative((m.type === "heartbeat" ? m.lastPingAt : m.lastCheckedAt)!) : "—"}
         />
       </div>
 
@@ -363,7 +361,7 @@ function ExpiryCard({ m, editor, onChecked }: { m: MonitorDetails; editor: boole
                     )}
                     {e.error && <span className={`small ${e.expiresAt ? "muted" : "error-text"}`}>{e.error}</span>}
                     {e.source === "ct" && <span className="small muted">{t("expFromCt")}</span>}
-                    <span className="small muted">{t("expChecked", { when: f.relative(e.checkedAt, t) })}</span>
+                    <span className="small muted">{t("expChecked", { when: f.relative(e.checkedAt) })}</span>
                   </>
                 )}
               </div>

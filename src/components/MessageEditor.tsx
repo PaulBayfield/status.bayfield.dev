@@ -2,6 +2,7 @@
 // details and buttons it carries and, for Discord, how it looks. A live preview on the right is
 // rendered by the server from the draft, so it's exactly what would be sent.
 
+import { invalidate, useApi, Spinner, useToast, Switch, ChevronLeft, RefreshCw, Send } from "@paulbayfield/ui";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   api,
@@ -16,15 +17,11 @@ import {
   type Webhook,
 } from "../lib/api";
 import { useApp } from "../lib/app";
-import { invalidate, useApi } from "../lib/hooks";
 import type { StringKey } from "../lib/i18n";
 import { inline } from "../lib/markdown";
 import { useSettings } from "../lib/settings";
-import { Spinner, useToast } from "./common";
 import { kindLabel, WEBHOOKS } from "./NotificationsPage";
 import { PAGES } from "./SidePanel";
-import { Switch } from "./settings/common";
-import { ChevronLeft, RefreshCw, Send } from "./icons";
 
 type Field = HTMLInputElement | HTMLTextAreaElement;
 

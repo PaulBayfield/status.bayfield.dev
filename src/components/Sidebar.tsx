@@ -1,18 +1,14 @@
-import { useRef, type CSSProperties } from "react";
+import { Activity, AlertTriangle, Bell, Globe, Home, Megaphone, Pencil, Plus, Wrench } from "@paulbayfield/ui";
+import type { CSSProperties } from "react";
 import { canContribute, type Status } from "../lib/api";
 import { useApp } from "../lib/app";
 import { useSettings } from "../lib/settings";
 import { StatusDot, statusKey } from "./status";
-import { Activity, AlertTriangle, Bell, Globe, Home, Megaphone, PanelLeft, Pencil, Plus, Search, Wrench } from "./icons";
 
-const MIN_W = 200;
-const MAX_W = 480;
-const DEFAULT_W = 248;
-
-/** Same layout as Calendar's, Notes' and Llip's sidebars: toggle and search on top, then the lists. */
-export function Sidebar() {
-  const { t, f, settings } = useSettings();
-  const { me, monitors, projects, project, status, route, query, navigate, toggleSidebar, openSearch, edit } = useApp();
+/** Status's rows in the shared sidebar: the pages, then statuses, projects and what needs attention. */
+export function StatusSidebar() {
+  const { t, f } = useSettings();
+  const { me, monitors, projects, project, status, route, query, navigate, edit } = useApp();
   const all = monitors ?? [];
   const onOverview = route.name === "overview";
   /** Filters apply to the overview: they bring you back to it from other pages. */
@@ -26,18 +22,7 @@ export function Sidebar() {
   const pinned = all.filter((m) => m.status === "down" || m.status === "degraded");
 
   return (
-    <aside className="sidebar" style={{ "--sidebar-w": `${settings.sidebarWidth}px` } as CSSProperties}>
-      <ResizeHandle />
-      <div className="sidebar-top">
-        <button className="icon-button" title={`${t("toggleSidebar")} (Ctrl+B)`} aria-label={t("toggleSidebar")} onClick={toggleSidebar}>
-          <PanelLeft />
-        </button>
-        <div className="toolbar-spacer" />
-        <button className="icon-button" title={`${t("search")} (Ctrl+K)`} aria-label={t("search")} onClick={openSearch}>
-          <Search />
-        </button>
-      </div>
-
+    <>
       <nav className="sidebar-nav">
         <button className={`sidebar-row${onOverview && project === null && !status ? " active" : ""}`} onClick={() => navigate({ name: "overview" }, {})}>
           <Home />
@@ -140,40 +125,6 @@ export function Sidebar() {
           </div>
         )}
       </div>
-    </aside>
-  );
-}
-
-/** Drag the right edge to resize; double-click to reset. */
-function ResizeHandle() {
-  const { update } = useSettings();
-  const drag = useRef<{ x: number; w: number; aside: HTMLElement } | null>(null);
-  const clamp = (w: number) => Math.round(Math.min(MAX_W, Math.max(MIN_W, w)));
-  return (
-    <div
-      className="sidebar-resize"
-      role="separator"
-      aria-orientation="vertical"
-      onPointerDown={(e) => {
-        if (e.button !== 0) return;
-        const aside = e.currentTarget.parentElement!;
-        drag.current = { x: e.clientX, w: aside.getBoundingClientRect().width, aside };
-        e.currentTarget.setPointerCapture(e.pointerId);
-        document.documentElement.classList.add("resizing-sidebar");
-        e.preventDefault();
-      }}
-      onPointerMove={(e) => {
-        const d = drag.current;
-        if (d) d.aside.style.setProperty("--sidebar-w", `${clamp(d.w + e.clientX - d.x)}px`);
-      }}
-      onPointerUp={(e) => {
-        const d = drag.current;
-        if (!d) return;
-        drag.current = null;
-        document.documentElement.classList.remove("resizing-sidebar");
-        update({ sidebarWidth: clamp(d.w + e.clientX - d.x) });
-      }}
-      onDoubleClick={() => update({ sidebarWidth: DEFAULT_W })}
-    />
+    </>
   );
 }

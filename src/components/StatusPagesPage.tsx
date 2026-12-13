@@ -1,18 +1,16 @@
 // Status pages, like Uptime Kuma's: the list (/pages), and one page's editor (/pages/<id>) where
 // its groups of monitors are arranged. Title, address and description are in the side panel.
 
+import { invalidate, useApi, CopyButton, Spinner, useToast, ChevronDown, ChevronUp, ExternalLink, Globe, Gear, Layers, Plus, Trash, X } from "@paulbayfield/ui";
 import { useEffect, useMemo, useState } from "react";
 import { api, canContribute, type Monitor, type StatusPage, type StatusPageGroup } from "../lib/api";
 import { useApp } from "../lib/app";
-import { invalidate, useApi } from "../lib/hooks";
 import { Markdown } from "../lib/markdown";
 import { useSettings } from "../lib/settings";
-import { CopyButton, Spinner, useToast } from "./common";
 import { MonitorTypeIcon } from "./MonitorPage";
 import { PAGES } from "./SidePanel";
 import { PageLogo } from "./PublicStatus";
 import { StatusDot, UptimeBars } from "./status";
-import { ChevronDown, ChevronUp, ExternalLink, Globe, Gear, Layers, Plus, Trash, X } from "./icons";
 
 const pageUrl = (p: Pick<StatusPage, "slug">) => `/status/${p.slug}`;
 

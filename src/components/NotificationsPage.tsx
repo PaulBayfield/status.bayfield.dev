@@ -1,13 +1,10 @@
 // Webhooks: where alerts go when a monitor goes down, comes back, or slows down.
 
+import { invalidate, useApi, ConfirmDialog, Spinner, useToast, Bell, Pencil, Plus, Send, Sliders, Trash, Switch } from "@paulbayfield/ui";
 import { useEffect, useState } from "react";
 import { api, canContribute, type Webhook, type WebhookKind } from "../lib/api";
 import { useApp } from "../lib/app";
-import { invalidate, useApi } from "../lib/hooks";
 import { useSettings } from "../lib/settings";
-import { ConfirmDialog, Spinner, useToast } from "./common";
-import { Bell, Pencil, Plus, Send, Sliders, Trash } from "./icons";
-import { Switch } from "./settings/common";
 
 export const kindLabel: Record<WebhookKind, string> = { discord: "Discord", slack: "Slack", ntfy: "ntfy", generic: "Webhook (JSON)" };
 
@@ -90,7 +87,7 @@ export function NotificationsPage() {
                 </span>
                 {w.lastSentAt && (
                   <span className={`small ${w.lastError ? "error-text" : "muted"}`}>
-                    {w.lastError ? t("lastFailed", { when: f.relative(w.lastSentAt, t), error: w.lastError }) : t("lastSent", { when: f.relative(w.lastSentAt, t) })}
+                    {w.lastError ? t("lastFailed", { when: f.relative(w.lastSentAt), error: w.lastError }) : t("lastSent", { when: f.relative(w.lastSentAt) })}
                   </span>
                 )}
               </div>

@@ -1,23 +1,21 @@
 // The right-hand panel: the add/edit forms (monitor, webhook, project), otherwise the activity feed.
 
+import { invalidate, useApi, ConfirmDialog, useToast, Switch, ChevronDown, ChevronRight, CircleCheck, CircleX, Trash, X, useShell } from "@paulbayfield/ui";
 import { useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { api, EVENTS, MONITOR_TYPES, WEBHOOK_KINDS, type Incident, type Monitor, type MonitorType, type JsonOp, type PageDisplay, type Project, type StatusPage, type Webhook, type WebhookKind, JSON_OPS, JSON_OPS_WITH_VALUE, registeredDomain } from "../lib/api";
 import { useApp } from "../lib/app";
-import { invalidate, useApi } from "../lib/hooks";
 import { useSettings } from "../lib/settings";
-import { ConfirmDialog, useToast } from "./common";
 import { duration } from "./IncidentsPage";
 import { PageLogo } from "./PublicStatus";
 import { PostForm } from "./PostsPage";
 import { MaintenanceForm } from "./MaintenancePage";
 import { MonitorTypeIcon, interval } from "./MonitorPage";
 import { WEBHOOKS, kindLabel } from "./NotificationsPage";
-import { Switch } from "./settings/common";
-import { ChevronDown, ChevronRight, CircleCheck, CircleX, Trash, X } from "./icons";
 
 export function SidePanel() {
   const { t } = useSettings();
-  const { editing, edit, togglePanel } = useApp();
+  const { editing, edit } = useApp();
+  const { togglePanel } = useShell();
   const label = !editing
     ? t("activity")
     : editing.kind === "monitor"
@@ -88,7 +86,7 @@ function Activity() {
         <span className="activity-text">
           <span className="activity-title">{i.monitorName}</span>
           <span className="small muted">
-            {i.resolvedAt ? t("recoveredAfter", { duration: duration(lasted, t) }) : t("downFor", { duration: duration(lasted, t) })} · {f.relative(i.resolvedAt ?? i.startedAt, t)}
+            {i.resolvedAt ? t("recoveredAfter", { duration: duration(lasted, t) }) : t("downFor", { duration: duration(lasted, t) })} · {f.relative(i.resolvedAt ?? i.startedAt)}
           </span>
         </span>
       </button>

@@ -2,6 +2,7 @@
 // Only the monitors the page lists, without targets or error details.
 // Same look as the overview: header bar, banner, tiles, grouped monitor rows.
 
+import { Activity, AlertTriangle, ChevronDown, ChevronRight, CircleCheck, CircleDashed, CircleX, Clock, Megaphone, Wrench, Spinner } from "@paulbayfield/ui";
 import { useEffect, useState } from "react";
 import { api, ApiError, type PageDisplay, type PublicMaintenance, type PublicPost, type PublicStatus as Data, type Series } from "../lib/api";
 import { ImpactBadge, PostStatusPill } from "./PostsPage";
@@ -11,9 +12,7 @@ import { Markdown } from "../lib/markdown";
 import { useSettings } from "../lib/settings";
 import { duration } from "./IncidentsPage";
 import { StatusDot, StatusIcon, UptimeBars, pct, statusKey } from "./status";
-import { Activity, AlertTriangle, ChevronDown, ChevronRight, CircleCheck, CircleDashed, CircleX, Clock, Megaphone, Wrench } from "./icons";
 import { LatencyChart } from "./LatencyChart";
-import { Spinner } from "./common";
 
 type PublicMonitor = Data["groups"][number]["monitors"][number];
 type PublicIncident = Data["incidents"][number];
@@ -248,7 +247,7 @@ function PublicRow({ m, slug, display }: { m: PublicMonitor; slug: string; displ
             <span className={`target s-${m.status}`}>
               <StatusIcon status={m.status} size={12} />
               {t(statusKey(m.status))}
-              {m.statusSince && m.status !== "up" && m.status !== "maintenance" && <span className="muted"> · {f.relative(m.statusSince, t)}</span>}
+              {m.statusSince && m.status !== "up" && m.status !== "maintenance" && <span className="muted"> · {f.relative(m.statusSince)}</span>}
               {charts && (
                 <button type="button" className="chart-toggle" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
                   {open ? <ChevronDown size={12} /> : <ChevronRight size={12} />}

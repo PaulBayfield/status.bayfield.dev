@@ -1,18 +1,16 @@
 // Planned maintenance (/maintenance): windows during which some monitors aren't checked or alerted
 // on, announced on the status pages that show them. The list, and the form in the side panel.
 
+import { invalidate, useApi, ConfirmDialog, Spinner, useToast, Pencil, Plus, Wrench } from "@paulbayfield/ui";
 import { useState } from "react";
 import { api, canContribute, windowState, type Maintenance } from "../lib/api";
 import { useApp } from "../lib/app";
-import { invalidate, useApi } from "../lib/hooks";
 import { Markdown } from "../lib/markdown";
 import { useSettings } from "../lib/settings";
-import { ConfirmDialog, Spinner, useToast } from "./common";
 import { Field, FormShell } from "./SidePanel";
 import { MonitorChecklist, useOnChanged } from "./PostsPage";
 import { StatusDot } from "./status";
 import { duration } from "./IncidentsPage";
-import { Pencil, Plus, Wrench } from "./icons";
 
 export const MAINTENANCE = "/app/maintenance";
 

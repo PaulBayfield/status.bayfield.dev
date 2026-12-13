@@ -1,16 +1,14 @@
 // Announcements: incident posts written by a person, shown on the status pages they're published
 // to. The list (/posts), one post with its timeline (/posts/<id>), and the forms.
 
+import { invalidate, useApi, ConfirmDialog, Spinner, useToast, ChevronLeft, Megaphone, Pencil, Plus, Trash } from "@paulbayfield/ui";
 import { useEffect, useState, type CSSProperties } from "react";
 import { api, canContribute, IMPACTS, POST_STATUSES, type Impact, type Monitor, type Post, type PostStatus, type StatusPage } from "../lib/api";
 import { useApp } from "../lib/app";
-import { invalidate, useApi } from "../lib/hooks";
 import { Markdown } from "../lib/markdown";
 import { useSettings } from "../lib/settings";
-import { ConfirmDialog, Spinner, useToast } from "./common";
 import { Field, FormShell, PAGES } from "./SidePanel";
 import { StatusDot } from "./status";
-import { ChevronLeft, Megaphone, Pencil, Plus, Trash } from "./icons";
 
 export const POSTS = "/app/posts";
 
@@ -52,7 +50,7 @@ export function PostsPage() {
               <PostStatusPill status={p.status} />
             </div>
             <span className="small muted">
-              {p.resolvedAt ? t("postResolvedOn", { when: f.dateTime(p.resolvedAt) }) : t("postUpdated", { when: f.relative(p.updates[0]?.createdAt ?? p.createdAt, t) })}
+              {p.resolvedAt ? t("postResolvedOn", { when: f.dateTime(p.resolvedAt) }) : t("postUpdated", { when: f.relative(p.updates[0]?.createdAt ?? p.createdAt) })}
               {" · "}
               {p.updates.length === 1 ? t("postUpdateOne") : t("postUpdatesCount", { n: f.number(p.updates.length) })}
               {p.pages.length === 0 && <span className="error-text"> · {t("postOnNoPage")}</span>}

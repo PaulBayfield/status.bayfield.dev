@@ -1,12 +1,12 @@
 // The overview: how everything is doing (banner and tiles), then every monitor with its 90 days.
 
+import { Activity, AlertTriangle, CircleCheck, CircleX, Globe, Plus, Shield } from "@paulbayfield/ui";
 import type { CSSProperties } from "react";
 import { canContribute, daysLeft, expiryStatus, type Monitor, type Project } from "../lib/api";
 import { overall, useApp } from "../lib/app";
 import { useSettings } from "../lib/settings";
 import { MonitorTypeIcon } from "./MonitorPage";
 import { StatusDot, UptimeBars, ms, pct } from "./status";
-import { Activity, AlertTriangle, CircleCheck, CircleX, Globe, Plus, Shield } from "./icons";
 
 export function Overview() {
   const { t, f, settings } = useSettings();

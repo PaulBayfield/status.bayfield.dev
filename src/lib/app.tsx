@@ -4,8 +4,6 @@ import { createContext, useContext } from "react";
 import type { Maintenance, Me, Monitor, Post, Project, ServerInfo, Status, StatusPage, Webhook } from "./api";
 import type { Route } from "./router";
 
-export type SettingsPage = "profile" | "preferences" | "security" | "data" | "shortcuts" | "users" | "about";
-
 /** What the side panel is editing, if anything. */
 export type Editing =
   | { kind: "monitor"; monitor?: Monitor; projectId?: number | null }
@@ -33,13 +31,6 @@ export interface AppContextValue {
   reload: () => void;
   editing: Editing | null;
   edit: (e: Editing | null) => void;
-  openSettings: (page?: SettingsPage) => void;
-  signOut: () => void;
-  sidebarVisible: boolean;
-  toggleSidebar: () => void;
-  panelVisible: boolean;
-  togglePanel: () => void;
-  openSearch: () => void;
 }
 
 export const AppContext = createContext<AppContextValue | null>(null);

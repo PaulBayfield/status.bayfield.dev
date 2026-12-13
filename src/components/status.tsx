@@ -1,11 +1,11 @@
 // Status pieces shared by every page: the pill, the dot, and the 90-day uptime bars.
 // Status colours always come with a label or a tooltip, never colour alone.
 
+import { AlertTriangle, CircleCheck, CircleDashed, CirclePause, CircleX, Wrench } from "@paulbayfield/ui";
 import { useMemo, useRef, useState, type CSSProperties } from "react";
 import type { HistoryDay, Status } from "../lib/api";
 import type { StringKey } from "../lib/i18n";
 import { useSettings } from "../lib/settings";
-import { AlertTriangle, CircleCheck, CircleDashed, CirclePause, CircleX, Wrench } from "./icons";
 
 export const statusKey = (s: Status): StringKey => `status_${s}`;
 
