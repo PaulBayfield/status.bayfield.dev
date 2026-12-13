@@ -523,6 +523,8 @@ api.post("/webhooks/:id/test", requireCollaborator, async (c) => {
 api.patch("/profile", async (c) => {
   const b = await body(c);
   const u = c.get("user");
+  // An account linked to single sign-on gets its name from the identity provider.
+  if (u.oidcSub && b.name !== undefined) throw new HttpError(403, "Your name comes from single sign-on.");
   const name = b.name !== undefined ? str(b.name, 100) : u.name;
   await run("UPDATE users SET name = ? WHERE id = ?", name, u.id);
   return c.json(meView({ ...u, name }));
