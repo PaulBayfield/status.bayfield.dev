@@ -11,6 +11,7 @@
     "deploy": "npm run build && npm --prefix server run deploy"
   },
   "dependencies": {
+    "@paulbayfield/ui": "github:PaulBayfield/bayfield-ui#v0.6.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
