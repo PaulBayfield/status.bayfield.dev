@@ -16,7 +16,7 @@
     "tail": "wrangler tail"
   },
   "dependencies": {
-    "hono": "^4.13.16"
+    "hono": "^4.13.26"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261102.1",
